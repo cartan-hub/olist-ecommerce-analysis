@@ -69,9 +69,13 @@ purchase lifecycle: orders, customers, sellers, products, payments, and reviews.
 
 ## 📈 Dashboard
 
+![Olist e-commerce dashboard](dashboard/screenshot.png)
+
+**Live demo**: [https://cartan-hub.github.io/olist-ecommerce-analysis/](https://cartan-hub.github.io/olist-ecommerce-analysis/)
+
 Open [`dashboard/dashboard.html`](dashboard/dashboard.html) in any browser (self-contained,
-loads ECharts from CDN). Includes GMV trend, category/state top 10, RFM segmentation,
-retention curve, and order status, plus 4 KPI cards.
+loads ECharts from CDN). Includes 4 KPI cards plus 6 charts: GMV trend, category/state top 10,
+RFM segmentation, retention curve, and order status.
 
 ## 📁 Project Structure
 
