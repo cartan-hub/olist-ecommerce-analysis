@@ -9,7 +9,7 @@ interactive dashboard, with the key finding that **the repurchase rate is only 3
 - **8 SQL analysis modules** in PostgreSQL (multi-table JOIN, window functions, CTE)
 - **A/B test** in Python (two-proportion z-test) on repurchase coupons
 - **Interactive ECharts dashboard** (4 KPI cards + 6 charts, dark/light themes)
-- **Bilingual analysis report** (中文 / English) with business recommendations
+- **Analysis report** with business recommendations
 
 ## 🔑 Key Findings
 
@@ -27,13 +27,45 @@ interactive dashboard, with the key finding that **the repurchase rate is only 3
 | SQL analysis | 8 modules: GMV / order status / RFM / funnel / retention / category / region / delivery |
 | A/B testing | Python · numpy · scipy (two-proportion z-test) |
 | Visualization | ECharts 5.5 |
-| Report | Markdown (bilingual 中英) |
+| Report | Markdown |
 
 ## 📊 Data
 
-- **Source**: [Olist Brazilian E-commerce (Kaggle)](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce)
-- **Scale**: 9 tables, Sep 2016 – Aug 2018, 99,441 orders, ~93K customers
-- **Currency**: Brazilian Real (BRL)
+### Overview
+
+The dataset is the **Olist Brazilian E-commerce** public dataset — real transaction
+data from Olist, one of Brazil's largest e-commerce marketplaces. It covers the full
+purchase lifecycle: orders, customers, sellers, products, payments, and reviews.
+
+### Source & Download
+
+- **Official (Kaggle)**: [olistbr/brazilian-ecommerce](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce)
+  ```bash
+  kaggle datasets download -d olistbr/brazilian-ecommerce -p data --unzip
+  ```
+- **GitHub mirror (no login required)**: [selinolgun/Exploratory-Data-Analysis-on-E-Commerce-Data](https://github.com/selinolgun/Exploratory-Data-Analysis-on-E-Commerce-Data)
+  ```bash
+  git clone https://github.com/selinolgun/Exploratory-Data-Analysis-on-E-Commerce-Data.git data
+  ```
+
+### Scale
+
+- 9 tables, Sep 2016 – Aug 2018, **99,441 orders**, ~93K unique customers
+- Currency: Brazilian Real (BRL)
+
+### Schema (9 tables)
+
+| Table | Content |
+|-------|---------|
+| olist_orders | Order master (status, purchase/delivery timestamps) |
+| olist_customers | Customers (city, state, zip prefix) |
+| olist_order_items | Order line items (price, freight) |
+| olist_order_payments | Payments (type, installments, value) |
+| olist_order_reviews | Reviews (score, comments) |
+| olist_products | Products (category, weight, dimensions) |
+| olist_sellers | Sellers (city, state, zip prefix) |
+| olist_geolocation | Zip-code prefix → latitude/longitude |
+| product_category_name_translation | Category name English translation |
 
 ## 📈 Dashboard
 
@@ -51,7 +83,7 @@ retention curve, and order status, plus 4 KPI cards.
 ├── export_for_tableau.py   # export 6 result sets → CSV
 ├── dashboard_data/         # 6 exported CSVs (dashboard input)
 ├── dashboard/              # dashboard.html + template + build script
-├── report/                 # analysis_report.md (bilingual)
+├── report/                 # analysis_report.md
 └── notebooks/              # reserved for Jupyter notebooks
 ```
 
@@ -77,7 +109,7 @@ cd dashboard && python build_dashboard.py   # then open dashboard/dashboard.html
 
 ## 📄 Report
 
-The full bilingual (中文/English) analysis report is in [`report/analysis_report.md`](report/analysis_report.md).
+The full analysis report is in [`report/analysis_report.md`](report/analysis_report.md).
 
 ## License
 
