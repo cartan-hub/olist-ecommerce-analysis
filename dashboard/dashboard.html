@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Olist E-commerce Analytics Platform</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+<style>
+  :root {
+    color-scheme: light;
+    --page: #f9f9f9;
+    --surface-1: #ffffff;
+    --text-primary: #191919;
+    --text-secondary: #666666;
+    --gridline: #e7e7e7;
+    --baseline: #c2c2c2;
+    --series-1: #257de0;
+    --series-2: #f47230;
+    --border: rgba(11,11,11,0.10);
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --page: #0b0b0b;
+    --surface-1: #191919;
+    --text-primary: #efefef;
+    --text-secondary: #9c9c9c;
+    --gridline: #303030;
+    --baseline: #474747;
+    --series-1: #338ced;
+    --series-2: #e76624;
+    --border: rgba(255,255,255,0.10);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+    background: var(--page); color: var(--text-primary);
+    padding: 24px 20px 32px; min-height: 100vh;
+  }
+  .container { max-width: 1280px; margin: 0 auto; }
+  header { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
+  h1 { font-size: 22px; font-weight: 650; }
+  .subtitle { color: var(--text-secondary); font-size: 13px; margin-top: 6px; line-height: 1.5; }
+  .badge { display: inline-block; font-size: 12px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-secondary); margin-right: 6px; }
+  #themeToggle { border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary); font-size: 13px; padding: 7px 14px; border-radius: 8px; cursor: pointer; }
+  .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 14px; }
+  .kpi { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; }
+  .kpi .label { font-size: 12px; color: var(--text-secondary); }
+  .kpi .value { font-size: 28px; font-weight: 650; margin: 7px 0 2px; }
+  .kpi .sub { font-size: 12px; color: var(--text-secondary); }
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; }
+  .card.wide { grid-column: span 2; }
+  .card h2 { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+  .card .note { font-size: 12px; color: var(--text-secondary); margin-bottom: 8px; }
+  .chart { width: 100%; height: 300px; }
+  .chart.big { height: 320px; }
+  footer { margin-top: 22px; color: var(--text-secondary); font-size: 12px; text-align: center; line-height: 1.7; }
+  @media (max-width: 900px) {
+    .kpi-row { grid-template-columns: repeat(2, 1fr); }
+    .grid { grid-template-columns: 1fr; }
+    .card.wide { grid-column: span 1; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>Olist E-commerce Analytics Platform</h1>
+      <div class="subtitle">
+        <span class="badge">PostgreSQL</span>
+        <span class="badge">SQL Analytics</span>
+        <span class="badge">Python A/B Testing</span>
+        <span class="badge">ECharts</span>
+        <br>
+        Brazilian e-commerce Olist · 99K orders · only 3% repurchase rate
+      </div>
+    </div>
+    <button id="themeToggle" title="Toggle light/dark theme">🌙 Dark</button>
+  </header>
+
+  <section class="kpi-row">
+    <div class="kpi"><div class="label">Total GMV</div><div class="value" id="kpi-gmv">—</div><div class="sub" id="kpi-gmv-sub"></div></div>
+    <div class="kpi"><div class="label">Total Orders</div><div class="value" id="kpi-orders">—</div><div class="sub">delivered orders</div></div>
+    <div class="kpi"><div class="label">Avg Order Value</div><div class="value" id="kpi-aov">—</div><div class="sub">per order</div></div>
+    <div class="kpi"><div class="label">Repurchase Rate</div><div class="value" id="kpi-repurchase">—</div><div class="sub">first → repeat</div></div>
+  </section>
+
+  <section class="grid">
+    <div class="card wide">
+      <h2>GMV Monthly Trend</h2>
+      <div class="note">Sep 2016 – Aug 2018 · steady growth</div>
+      <div class="chart big" id="chart-gmv"></div>
+    </div>
+
+    <div class="card">
+      <h2>Category GMV Top 10</h2>
+      <div class="note">health &amp; beauty and watches lead</div>
+      <div class="chart" id="chart-category"></div>
+    </div>
+
+    <div class="card">
+      <h2>State Orders Top 10</h2>
+      <div class="note">São Paulo (SP) dominates</div>
+      <div class="chart" id="chart-state"></div>
+    </div>
+
+    <div class="card">
+      <h2>RFM User Segmentation</h2>
+      <div class="note">churned + regular users exceed 60%</div>
+      <div class="chart" id="chart-rfm"></div>
+    </div>
+
+    <div class="card">
+      <h2>Retention Curve</h2>
+      <div class="note">month-1 retention drops to 0.45%</div>
+      <div class="chart" id="chart-retention"></div>
+    </div>
+
+    <div class="card wide">
+      <h2>Order Status Distribution</h2>
+      <div class="note">97% delivered, healthy fulfillment</div>
+      <div class="chart" id="chart-status"></div>
+    </div>
+  </section>
+
+  <footer>
+    Data: Olist Brazilian E-commerce (Kaggle) · Currency: Brazilian Real (BRL)<br>
+    Stack: PostgreSQL + 8-module SQL analysis + Python A/B testing + ECharts
+  </footer>
+</div>
+
+<script>
+const DATA = {"monthly_trend": [{"month": "2016-09", "order_cnt": 1, "gmv": 143.46, "avg_order_value": 143.46}, {"month": "2016-10", "order_cnt": 265, "gmv": 46490.66, "avg_order_value": 175.44}, {"month": "2016-12", "order_cnt": 1, "gmv": 19.62, "avg_order_value": 19.62}, {"month": "2017-01", "order_cnt": 750, "gmv": 127482.37, "avg_order_value": 169.98}, {"month": "2017-02", "order_cnt": 1653, "gmv": 271239.32, "avg_order_value": 164.09}, {"month": "2017-03", "order_cnt": 2546, "gmv": 414330.95, "avg_order_value": 162.74}, {"month": "2017-04", "order_cnt": 2303, "gmv": 390812.4, "avg_order_value": 169.7}, {"month": "2017-05", "order_cnt": 3546, "gmv": 566851.4, "avg_order_value": 159.86}, {"month": "2017-06", "order_cnt": 3135, "gmv": 490050.37, "avg_order_value": 156.32}, {"month": "2017-07", "order_cnt": 3872, "gmv": 566299.08, "avg_order_value": 146.25}, {"month": "2017-08", "order_cnt": 4193, "gmv": 645832.36, "avg_order_value": 154.03}, {"month": "2017-09", "order_cnt": 4150, "gmv": 701077.49, "avg_order_value": 168.93}, {"month": "2017-10", "order_cnt": 4478, "gmv": 751117.01, "avg_order_value": 167.73}, {"month": "2017-11", "order_cnt": 7289, "gmv": 1153364.2, "avg_order_value": 158.23}, {"month": "2017-12", "order_cnt": 5513, "gmv": 843078.29, "avg_order_value": 152.93}, {"month": "2018-01", "order_cnt": 7069, "gmv": 1077887.46, "avg_order_value": 152.48}, {"month": "2018-02", "order_cnt": 6555, "gmv": 966168.41, "avg_order_value": 147.39}, {"month": "2018-03", "order_cnt": 7003, "gmv": 1120598.24, "avg_order_value": 160.02}, {"month": "2018-04", "order_cnt": 6798, "gmv": 1132878.93, "avg_order_value": 166.65}, {"month": "2018-05", "order_cnt": 6749, "gmv": 1128774.52, "avg_order_value": 167.25}, {"month": "2018-06", "order_cnt": 6099, "gmv": 1011978.29, "avg_order_value": 165.93}, {"month": "2018-07", "order_cnt": 6159, "gmv": 1027807.28, "avg_order_value": 166.88}, {"month": "2018-08", "order_cnt": 6351, "gmv": 985491.64, "avg_order_value": 155.17}], "order_status": [{"order_status": "delivered", "cnt": 96478, "pct": 97.02}, {"order_status": "shipped", "cnt": 1107, "pct": 1.11}, {"order_status": "canceled", "cnt": 625, "pct": 0.63}, {"order_status": "unavailable", "cnt": 609, "pct": 0.61}, {"order_status": "invoiced", "cnt": 314, "pct": 0.32}, {"order_status": "processing", "cnt": 301, "pct": 0.3}, {"order_status": "created", "cnt": 5, "pct": 0.01}, {"order_status": "approved", "cnt": 2, "pct": 0.0}], "rfm_tiers": [{"user_tier": "Regular", "user_cnt": 35006, "user_pct": 37.5, "total_contribution": 5604210.28, "contribution_pct": 36.34}, {"user_tier": "Churned", "user_cnt": 23425, "user_pct": 25.09, "total_contribution": 3771666.91, "contribution_pct": 24.46}, {"user_tier": "Active", "user_cnt": 17519, "user_pct": 18.77, "total_contribution": 2950445.7, "contribution_pct": 19.13}, {"user_tier": "High-value at risk", "user_cnt": 11504, "user_pct": 12.32, "total_contribution": 1996952.6, "contribution_pct": 12.95}, {"user_tier": "Core value", "user_cnt": 5904, "user_pct": 6.32, "total_contribution": 1096498.26, "contribution_pct": 7.11}], "retention": [{"month_diff": 0, "retained_users": 93358, "total_users": 93358, "retention_rate_pct": 100.0}, {"month_diff": 1, "retained_users": 421, "total_users": 93358, "retention_rate_pct": 0.45}, {"month_diff": 2, "retained_users": 273, "total_users": 93358, "retention_rate_pct": 0.29}, {"month_diff": 3, "retained_users": 192, "total_users": 93358, "retention_rate_pct": 0.21}, {"month_diff": 4, "retained_users": 176, "total_users": 93358, "retention_rate_pct": 0.19}, {"month_diff": 5, "retained_users": 140, "total_users": 93358, "retention_rate_pct": 0.15}, {"month_diff": 6, "retained_users": 129, "total_users": 93358, "retention_rate_pct": 0.14}, {"month_diff": 7, "retained_users": 102, "total_users": 93358, "retention_rate_pct": 0.11}, {"month_diff": 8, "retained_users": 86, "total_users": 93358, "retention_rate_pct": 0.09}, {"month_diff": 9, "retained_users": 60, "total_users": 93358, "retention_rate_pct": 0.06}, {"month_diff": 10, "retained_users": 75, "total_users": 93358, "retention_rate_pct": 0.08}, {"month_diff": 11, "retained_users": 57, "total_users": 93358, "retention_rate_pct": 0.06}, {"month_diff": 12, "retained_users": 36, "total_users": 93358, "retention_rate_pct": 0.04}, {"month_diff": 13, "retained_users": 26, "total_users": 93358, "retention_rate_pct": 0.03}, {"month_diff": 14, "retained_users": 22, "total_users": 93358, "retention_rate_pct": 0.02}, {"month_diff": 15, "retained_users": 18, "total_users": 93358, "retention_rate_pct": 0.02}, {"month_diff": 16, "retained_users": 8, "total_users": 93358, "retention_rate_pct": 0.01}, {"month_diff": 17, "retained_users": 10, "total_users": 93358, "retention_rate_pct": 0.01}, {"month_diff": 19, "retained_users": 3, "total_users": 93358, "retention_rate_pct": 0.0}, {"month_diff": 20, "retained_users": 2, "total_users": 93358, "retention_rate_pct": 0.0}], "category_top10": [{"category": "health_beauty", "order_cnt": 8647, "gmv": 1233131.72}, {"category": "watches_gifts", "order_cnt": 5495, "gmv": 1166176.98}, {"category": "bed_bath_table", "order_cnt": 9272, "gmv": 1023434.76}, {"category": "sports_leisure", "order_cnt": 7530, "gmv": 954852.55}, {"category": "computers_accessories", "order_cnt": 6530, "gmv": 888724.61}, {"category": "furniture_decor", "order_cnt": 6307, "gmv": 711927.69}, {"category": "housewares", "order_cnt": 5743, "gmv": 615628.69}, {"category": "cool_stuff", "order_cnt": 3559, "gmv": 610204.1}, {"category": "auto", "order_cnt": 3810, "gmv": 578966.65}, {"category": "toys", "order_cnt": 3804, "gmv": 471286.48}], "state_top10": [{"customer_state": "SP", "order_cnt": 40501, "gmv": 5067633.16}, {"customer_state": "RJ", "order_cnt": 12350, "gmv": 1759651.13}, {"customer_state": "MG", "order_cnt": 11354, "gmv": 1552481.83}, {"customer_state": "RS", "order_cnt": 5345, "gmv": 728897.47}, {"customer_state": "PR", "order_cnt": 4923, "gmv": 666063.51}, {"customer_state": "SC", "order_cnt": 3546, "gmv": 507012.13}, {"customer_state": "BA", "order_cnt": 3256, "gmv": 493584.14}, {"customer_state": "DF", "order_cnt": 2080, "gmv": 296498.41}, {"customer_state": "ES", "order_cnt": 1995, "gmv": 268643.45}, {"customer_state": "GO", "order_cnt": 1957, "gmv": 282836.7}]};
+
+function fmt(n) { return Math.round(n).toLocaleString('en-US'); }
+function compact(n) {
+  if (n >= 1e6) return (n / 1e6).toFixed(2) + 'M';
+  if (n >= 1e3) return Math.round(n / 1e3) + 'K';
+  return String(Math.round(n));
+}
+function money(n) { return 'R$ ' + (n / 1e6).toFixed(1) + 'M'; }
+function axisCompact(v) {
+  if (v >= 1e6) return (v / 1e6).toFixed(1).replace(/\.0$/, '') + 'M';
+  if (v >= 1e3) return Math.round(v / 1e3) + 'K';
+  return String(v);
+}
+
+function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+let charts = [];
+
+function buildKpis() {
+  const mt = DATA.monthly_trend;
+  const totalGmv = mt.reduce((s, d) => s + d.gmv, 0);
+  const totalOrders = mt.reduce((s, d) => s + d.order_cnt, 0);
+  const aov = totalGmv / totalOrders;
+  document.getElementById('kpi-gmv').textContent = money(totalGmv);
+  document.getElementById('kpi-gmv-sub').textContent = 'R$ ' + fmt(totalGmv);
+  document.getElementById('kpi-orders').textContent = compact(totalOrders);
+  document.getElementById('kpi-aov').textContent = 'R$ ' + aov.toFixed(0);
+  document.getElementById('kpi-repurchase').textContent = '3.00%';
+}
+
+function baseAxis(c) {
+  return { axisLine: { lineStyle: { color: c.axis } }, axisTick: { lineStyle: { color: c.axis } } };
+}
+
+function buildCharts() {
+  charts.forEach(ch => ch.dispose());
+  charts = [];
+  const c = {
+    text: cssVar('--text-primary'), text2: cssVar('--text-secondary'),
+    grid: cssVar('--gridline'), axis: cssVar('--baseline'),
+    s1: cssVar('--series-1'), s2: cssVar('--series-2'),
+  };
+  const tooltipBase = {
+    backgroundColor: c.text,
+    textStyle: { color: (c.text === '#efefef' ? '#191919' : '#ffffff'), fontSize: 12 }
+  };
+
+  // 1. GMV monthly trend (area line)
+  const mt = DATA.monthly_trend;
+  const c1 = echarts.init(document.getElementById('chart-gmv'));
+  c1.setOption({
+    grid: { left: 70, right: 20, top: 20, bottom: 34 },
+    tooltip: Object.assign({ trigger: 'axis', formatter: p => {
+      const i = p[0].dataIndex;
+      return mt[i].month + '<br>GMV R$' + fmt(mt[i].gmv) + '<br>Orders ' + fmt(mt[i].order_cnt);
+    }}, tooltipBase),
+    xAxis: Object.assign(baseAxis(c), { type: 'category', data: mt.map(d => d.month), boundaryGap: false,
+      axisLabel: { color: c.text2, fontSize: 11, formatter: v => v.slice(2) } }),
+    yAxis: Object.assign(baseAxis(c), { type: 'value', splitLine: { lineStyle: { color: c.grid } },
+      axisLabel: { color: c.text2, fontSize: 11, formatter: axisCompact } }),
+    series: [{ name: 'GMV', type: 'line', data: mt.map(d => d.gmv), smooth: true, symbol: 'none',
+      lineStyle: { width: 2, color: c.s1 }, areaStyle: { color: c.s1, opacity: 0.10 } }]
+  });
+  charts.push(c1);
+
+  // 2. Category GMV top 10 (horizontal bar)
+  const cat = DATA.category_top10;
+  const c2 = echarts.init(document.getElementById('chart-category'));
+  c2.setOption({
+    grid: { left: 170, right: 30, top: 10, bottom: 30 },
+    tooltip: Object.assign({ trigger: 'axis', axisPointer: { type: 'shadow' }, formatter: p =>
+      p[0].name + '<br>GMV R$' + fmt(p[0].value) }, tooltipBase),
+    xAxis: Object.assign(baseAxis(c), { type: 'value', splitLine: { lineStyle: { color: c.grid } },
+      axisLabel: { color: c.text2, fontSize: 11, formatter: axisCompact } }),
+    yAxis: Object.assign(baseAxis(c), { type: 'category', data: cat.map(d => d.category).reverse(),
+      axisLabel: { color: c.text2, fontSize: 11 } }),
+    series: [{ type: 'bar', data: cat.map(d => d.gmv).reverse(), barMaxWidth: 16,
+      itemStyle: { color: c.s1, borderRadius: [0, 4, 4, 0] } }]
+  });
+  charts.push(c2);
+
+  // 3. State orders top 10 (bar)
+  const st = DATA.state_top10;
+  const c3 = echarts.init(document.getElementById('chart-state'));
+  c3.setOption({
+    grid: { left: 60, right: 20, top: 20, bottom: 34 },
+    tooltip: Object.assign({ trigger: 'axis', axisPointer: { type: 'shadow' }, formatter: p =>
+      p[0].name + '<br>Orders ' + fmt(p[0].value) }, tooltipBase),
+    xAxis: Object.assign(baseAxis(c), { type: 'category', data: st.map(d => d.customer_state),
+      axisLabel: { color: c.text2, fontSize: 11 } }),
+    yAxis: Object.assign(baseAxis(c), { type: 'value', splitLine: { lineStyle: { color: c.grid } },
+      axisLabel: { color: c.text2, fontSize: 11, formatter: axisCompact } }),
+    series: [{ type: 'bar', data: st.map(d => d.order_cnt), barMaxWidth: 22,
+      itemStyle: { color: c.s1, borderRadius: [4, 4, 0, 0] } }]
+  });
+  charts.push(c3);
+
+  // 4. RFM user segmentation (bar)
+  const rfm = DATA.rfm_tiers;
+  const c4 = echarts.init(document.getElementById('chart-rfm'));
+  c4.setOption({
+    grid: { left: 60, right: 20, top: 20, bottom: 80 },
+    tooltip: Object.assign({ trigger: 'axis', axisPointer: { type: 'shadow' }, formatter: p => {
+      const i = p[0].dataIndex;
+      return rfm[i].user_tier + '<br>Users ' + fmt(rfm[i].user_cnt) + '<br>Share ' + rfm[i].user_pct + '%<br>Contribution ' + rfm[i].contribution_pct + '%';
+    }}, tooltipBase),
+    xAxis: Object.assign(baseAxis(c), { type: 'category', data: rfm.map(d => d.user_tier),
+      axisLabel: { color: c.text2, fontSize: 11, rotate: 20 } }),
+    yAxis: Object.assign(baseAxis(c), { type: 'value', splitLine: { lineStyle: { color: c.grid } },
+      axisLabel: { color: c.text2, fontSize: 11, formatter: axisCompact } }),
+    series: [{ type: 'bar', data: rfm.map(d => d.user_cnt), barMaxWidth: 26,
+      itemStyle: { color: c.s2, borderRadius: [4, 4, 0, 0] } }]
+  });
+  charts.push(c4);
+
+  // 5. Retention curve (line)
+  const ret = DATA.retention;
+  const c5 = echarts.init(document.getElementById('chart-retention'));
+  c5.setOption({
+    grid: { left: 56, right: 20, top: 20, bottom: 34 },
+    tooltip: Object.assign({ trigger: 'axis', formatter: p => {
+      const i = p[0].dataIndex;
+      return 'Month ' + ret[i].month_diff + '<br>Retention ' + ret[i].retention_rate_pct + '%';
+    }}, tooltipBase),
+    xAxis: Object.assign(baseAxis(c), { type: 'category', data: ret.map(d => d.month_diff), boundaryGap: false,
+      name: 'Months after first purchase', nameTextStyle: { color: c.text2, fontSize: 11 },
+      axisLabel: { color: c.text2, fontSize: 11 } }),
+    yAxis: Object.assign(baseAxis(c), { type: 'value', splitLine: { lineStyle: { color: c.grid } },
+      axisLabel: { color: c.text2, fontSize: 11, formatter: v => v + '%' } }),
+    series: [{ name: 'Retention', type: 'line', data: ret.map(d => d.retention_rate_pct), smooth: true, symbol: 'none',
+      lineStyle: { width: 2, color: c.s2 }, areaStyle: { color: c.s2, opacity: 0.10 } }]
+  });
+  charts.push(c5);
+
+  // 6. Order status distribution (bar)
+  const os = DATA.order_status;
+  const c6 = echarts.init(document.getElementById('chart-status'));
+  c6.setOption({
+    grid: { left: 70, right: 20, top: 20, bottom: 34 },
+    tooltip: Object.assign({ trigger: 'axis', axisPointer: { type: 'shadow' }, formatter: p => {
+      const i = p[0].dataIndex;
+      return os[i].order_status + '<br>' + fmt(os[i].cnt) + ' orders (' + os[i].pct + '%)';
+    }}, tooltipBase),
+    xAxis: Object.assign(baseAxis(c), { type: 'category', data: os.map(d => d.order_status),
+      axisLabel: { color: c.text2, fontSize: 11 } }),
+    yAxis: Object.assign(baseAxis(c), { type: 'value', splitLine: { lineStyle: { color: c.grid } },
+      axisLabel: { color: c.text2, fontSize: 11, formatter: axisCompact } }),
+    series: [{ type: 'bar', data: os.map(d => d.cnt), barMaxWidth: 30,
+      itemStyle: { color: c.s1, borderRadius: [4, 4, 0, 0] } }]
+  });
+  charts.push(c6);
+
+  window.addEventListener('resize', () => charts.forEach(ch => ch.resize()));
+}
+
+function applyTheme() {
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  document.getElementById('themeToggle').textContent = isDark ? '🌙 Dark' : '☀️ Light';
+  buildCharts();
+}
+document.getElementById('themeToggle').addEventListener('click', function () {
+  const cur = document.documentElement.getAttribute('data-theme');
+  document.documentElement.setAttribute('data-theme', cur === 'dark' ? 'light' : 'dark');
+  applyTheme();
+});
+
+buildKpis();
+buildCharts();
+</script>
+</body>
+</html>

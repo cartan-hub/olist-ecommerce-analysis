@@ -1,0 +1,17 @@
+# Raw data (~120 MB — do not commit)
+data/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+nohup.out
